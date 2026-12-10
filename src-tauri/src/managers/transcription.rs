@@ -486,13 +486,18 @@ impl TranscriptionManager {
                     .ok_or_else(|| anyhow::anyhow!("Gemini API key not configured"))?
                     .clone();
                 let gemini_model = settings.gemini_model.clone();
+                let language = if settings.selected_language == "auto" {
+                    None
+                } else {
+                    Some(settings.selected_language.clone())
+                };
 
                 // Use block_in_place to safely run async code from a tokio worker thread.
                 // Handle::block_on() panics if called directly from an async context,
                 // so block_in_place tells tokio to move its work off this thread first.
                 let result = tokio::task::block_in_place(|| {
                     tokio::runtime::Handle::current().block_on(
-                        crate::gemini_client::transcribe_audio(&api_key, &gemini_model, &audio),
+                        crate::gemini_client::transcribe_audio(&api_key, &gemini_model, &audio, language.as_deref()),
                     )
                 })?;
 

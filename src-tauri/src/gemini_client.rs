@@ -83,7 +83,7 @@ fn encode_samples_to_wav(samples: &[f32]) -> Result<Vec<u8>> {
     Ok(buffer)
 }
 
-pub async fn transcribe_audio(api_key: &str, model: &str, audio_samples: &[f32]) -> Result<String> {
+pub async fn transcribe_audio(api_key: &str, model: &str, audio_samples: &[f32], language: Option<&str>) -> Result<String> {
     let wav_bytes = encode_samples_to_wav(audio_samples)?;
     let audio_base64 = base64::engine::general_purpose::STANDARD.encode(&wav_bytes);
 
@@ -107,10 +107,13 @@ pub async fn transcribe_audio(api_key: &str, model: &str, audio_samples: &[f32])
                     }),
                 },
                 Part {
-                    text: Some(
-                        "Transcribe this audio. Return only the transcript text, nothing else."
-                            .to_string(),
-                    ),
+                    text: Some(match language {
+                        Some(lang) if lang != "auto" => format!(
+                            "Transcribe this audio in {}. Return only the transcript text, nothing else.",
+                            lang
+                        ),
+                        _ => "Transcribe this audio. Return only the transcript text, nothing else.".to_string(),
+                    }),
                     inline_data: None,
                 },
             ],

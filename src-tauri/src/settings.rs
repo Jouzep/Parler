@@ -599,11 +599,18 @@ fn default_post_process_models() -> HashMap<String, String> {
 }
 
 fn default_post_process_prompts() -> Vec<LLMPrompt> {
-    vec![LLMPrompt {
-        id: "default_improve_transcriptions".to_string(),
-        name: "Improve Transcriptions".to_string(),
-        prompt: "Clean this transcript:\n1. Fix spelling, capitalization, and punctuation errors\n2. Convert number words to digits (twenty-five → 25, ten percent → 10%, five dollars → $5)\n3. Replace spoken punctuation with symbols (period → ., comma → ,, question mark → ?)\n4. Remove filler words (um, uh, like as filler)\n5. Keep the language in the original version (if it was french, keep it in french for example)\n\nPreserve exact meaning and word order. Do not paraphrase or reorder content.\n\nReturn only the cleaned transcript.\n\nTranscript:\n${output}".to_string(),
-    }]
+    vec![
+        LLMPrompt {
+            id: "default_improve_transcriptions".to_string(),
+            name: "Améliorer les transcriptions".to_string(),
+            prompt: "Nettoie cette transcription :\n1. Corrige les fautes d'orthographe, de majuscules et de ponctuation\n2. Convertis les nombres en lettres en chiffres (vingt-cinq → 25, dix pour cent → 10%, cinq euros → 5€)\n3. Remplace la ponctuation dictée par les symboles (point → ., virgule → ,, point d'interrogation → ?)\n4. Supprime les mots de remplissage (euh, hum, genre, en fait, du coup)\n5. Conserve la langue d'origine de la transcription\n\nPréserve le sens exact et l'ordre des mots. Ne reformule pas et ne réorganise pas le contenu.\n\nRetourne uniquement la transcription nettoyée.\n\nTranscription :\n${output}".to_string(),
+        },
+        LLMPrompt {
+            id: "dev_bilingual_fr_en".to_string(),
+            name: "Dev Bilingue (FR/EN)".to_string(),
+            prompt: "Tu reçois une transcription d'un développeur français qui mélange français et anglais en parlant.\nRègles :\n- Garde les termes techniques anglais tels quels (React, TypeScript, API, build, deploy, commit, push, pull request, merge, branch, component, hook, state, props, etc.)\n- Corrige l'orthographe et la ponctuation du français\n- Ne traduis JAMAIS les termes de programmation en français\n- Convertis les nombres dictés en chiffres\n- Supprime les mots de remplissage (euh, hum, genre, en fait, du coup)\n- Retourne uniquement le texte corrigé\n\nTranscription :\n${output}".to_string(),
+        },
+    ]
 }
 
 fn default_typing_tool() -> TypingTool {
